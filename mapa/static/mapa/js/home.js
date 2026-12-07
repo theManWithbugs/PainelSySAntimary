@@ -39,7 +39,8 @@
   const recordResidents = document.getElementById("record-residents");
   const recordResidentList = document.getElementById("record-resident-list");
   const collectedCount = document.getElementById("collected-count");
-  const collectedDate = document.getElementById("collected-date");
+  const collectedDateStart = document.getElementById("collected-date-start");
+  const collectedDateEnd = document.getElementById("collected-date-end");
   const dateFilterCount = document.getElementById("date-filter-count");
   const fullscreenButton = document.getElementById("fullscreen-button");
   let markerMode = false;
@@ -50,6 +51,7 @@
   const collectedMarkers = [];
   const ugaiLayer = L.layerGroup().addTo(map);
   let selectedCollectedMarker;
+  let selectedCollectedRecord;
 
   function showMessage(text, isError = false) {
     message.textContent = text;
@@ -225,9 +227,13 @@
     else map.removeLayer(layer);
   }
 
-  function collectedIcon(selected = false) {
+  function collectedIcon(selected = false, highlighted = false) {
     return L.divIcon({
-      className: selected ? "collected-marker collected-marker-selected" : "collected-marker",
+      className: [
+        "collected-marker",
+        selected ? "collected-marker-selected" : "",
+        highlighted ? "collected-marker-highlighted" : "",
+      ].filter(Boolean).join(" "),
       html: '<span aria-hidden="true"></span>',
       iconSize: [20, 20],
       iconAnchor: [10, 10],
@@ -245,8 +251,9 @@
     recordPanel.hidden = true;
     layersPanel.hidden = false;
     if (selectedCollectedMarker) {
-      selectedCollectedMarker.setIcon(collectedIcon());
+      selectedCollectedMarker.setIcon(collectedIcon(false, isRecordInSelectedRange(selectedCollectedRecord)));
       selectedCollectedMarker = null;
+      selectedCollectedRecord = null;
     }
   }
 
@@ -258,39 +265,59 @@
     return brazilianDate ? `${brazilianDate[3]}-${brazilianDate[2]}-${brazilianDate[1]}` : null;
   }
 
+  function isRecordInSelectedRange(record) {
+    const startDate = collectedDateStart.value;
+    const endDate = collectedDateEnd.value;
+    if (!startDate && !endDate) return false;
+    if (startDate && endDate && startDate > endDate) return false;
+    const date = recordDate(record.registered_at);
+    return Boolean(date && (!startDate || date >= startDate) && (!endDate || date <= endDate));
+  }
+
   function filterCollectedMarkers() {
-    const selectedDate = collectedDate.value;
-    let visibleCount = 0;
+    const startDate = collectedDateStart.value;
+    const endDate = collectedDateEnd.value;
+    const invalidRange = startDate && endDate && startDate > endDate;
+    let highlightedCount = 0;
     for (const { record, marker } of collectedMarkers) {
-      if (!selectedDate || recordDate(record.registered_at) === selectedDate) {
-        collectedLayer.addLayer(marker);
-        visibleCount += 1;
-      } else {
-        collectedLayer.removeLayer(marker);
-        if (selectedCollectedMarker === marker) closeRecordPanel();
-      }
+      const highlighted = isRecordInSelectedRange(record);
+      if (highlighted) highlightedCount += 1;
+      marker.setIcon(collectedIcon(selectedCollectedMarker === marker, highlighted));
+      collectedLayer.addLayer(marker);
     }
 
-    dateFilterCount.textContent = selectedDate
-      ? `${visibleCount} ${visibleCount === 1 ? "ponto" : "pontos"} nesta data`
-      : "Todos os pontos";
-    collectedCount.textContent = selectedDate
-      ? `${visibleCount} de ${collectedMarkers.length} pontos na data`
+    if (invalidRange) {
+      dateFilterCount.textContent = "A data inicial deve ser anterior ou igual à final.";
+      collectedCount.textContent = "Período inválido";
+      return;
+    }
+
+    const hasDateFilter = startDate || endDate;
+    dateFilterCount.textContent = hasDateFilter
+      ? `${highlightedCount} ${highlightedCount === 1 ? "ponto destacado" : "pontos destacados"} ${
+        startDate && endDate ? "no período" : startDate ? "a partir da data inicial" : "até a data final"
+      }`
+      : "Todos os pontos visíveis";
+    collectedCount.textContent = hasDateFilter
+      ? `${highlightedCount} destacados de ${collectedMarkers.length} pontos`
       : `${collectedMarkers.length} pontos carregados`;
   }
 
-  collectedDate.addEventListener("change", filterCollectedMarkers);
+  collectedDateStart.addEventListener("change", filterCollectedMarkers);
+  collectedDateEnd.addEventListener("change", filterCollectedMarkers);
   document.getElementById("clear-date-filter").addEventListener("click", () => {
-    collectedDate.value = "";
+    collectedDateStart.value = "";
+    collectedDateEnd.value = "";
     filterCollectedMarkers();
   });
 
   function showRecordPanel(record, marker) {
     if (selectedCollectedMarker && selectedCollectedMarker !== marker) {
-      selectedCollectedMarker.setIcon(collectedIcon());
+      selectedCollectedMarker.setIcon(collectedIcon(false, isRecordInSelectedRange(selectedCollectedRecord)));
     }
     selectedCollectedMarker = marker;
-    selectedCollectedMarker.setIcon(collectedIcon(true));
+    selectedCollectedRecord = record;
+    selectedCollectedMarker.setIcon(collectedIcon(true, isRecordInSelectedRange(record)));
     layersPanel.hidden = true;
     recordPanel.hidden = false;
     document.getElementById("record-title").textContent = record.title;

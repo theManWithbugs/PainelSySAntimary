@@ -83,9 +83,18 @@
               <div id="map" role="application" aria-label="Mapa interativo da Floresta Estadual do Antimary"></div>
               <div class="map-overlay-label"><span class="map-label-dot"></span><span>Floresta Estadual do Antimary</span></div>
               <div class="map-date-filter">
-                <label for="collected-date">Filtrar coletas por data</label>
+                <span class="map-date-filter-title">Filtrar coletas por período</span>
+                <div class="map-date-filter-fields">
+                  <label class="map-date-filter-field" for="collected-date-start">
+                    <span>De</span>
+                    <input type="date" id="collected-date-start" aria-label="Data inicial do filtro">
+                  </label>
+                  <label class="map-date-filter-field" for="collected-date-end">
+                    <span>Até</span>
+                    <input type="date" id="collected-date-end" aria-label="Data final do filtro">
+                  </label>
+                </div>
                 <div class="map-date-filter-controls">
-                  <input type="date" id="collected-date" aria-label="Filtrar pontos coletados pela data do registro">
                   <button type="button" id="clear-date-filter" aria-label="Limpar filtro de data">Limpar</button>
                 </div>
                 <span id="date-filter-count" role="status" aria-live="polite">Todos os pontos</span>
@@ -147,6 +156,8 @@
               <div class="legend-row"><span class="legend-line boundary-legend"></span><span>Limite da unidade</span></div>
               <div class="legend-row"><span class="legend-swatch lots-legend"></span><span>Lotes</span></div>
               <div class="legend-row"><span class="legend-line roads-legend"></span><span>Ramais</span></div>
+              <div class="legend-row"><span class="legend-point collected-legend"></span><span>Outros pontos coletados</span></div>
+              <div class="legend-row"><span class="legend-point filtered-legend"></span><span>Pontos no período selecionado</span></div>
               <div class="legend-row"><span class="legend-point ugai-legend"></span><span>UGAI do Antimary</span></div>
               <div class="panel-footnote"><span class="footnote-icon">i</span><span>Clique em um lote ou ramal para ver detalhes.</span></div>
             </aside>
