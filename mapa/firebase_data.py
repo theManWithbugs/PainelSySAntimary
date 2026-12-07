@@ -200,6 +200,7 @@ def _morador_record(document):
         'latitude': latitude,
         'longitude': longitude,
         'title': _morador_title(data),
+        'registered_at': _json_value(data.get('registrado_em')),
         'fields': _morador_fields(data),
         'residents': _morador_residents(data),
         'images': _cloudinary_images(data.get('imagens')),

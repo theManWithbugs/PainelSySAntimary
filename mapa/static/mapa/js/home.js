@@ -39,11 +39,15 @@
   const recordResidents = document.getElementById("record-residents");
   const recordResidentList = document.getElementById("record-resident-list");
   const collectedCount = document.getElementById("collected-count");
+  const collectedDate = document.getElementById("collected-date");
+  const dateFilterCount = document.getElementById("date-filter-count");
+  const fullscreenButton = document.getElementById("fullscreen-button");
   let markerMode = false;
   let boundaryLayer;
   let lotsLayer;
   let roadsLayer;
   const collectedLayer = L.featureGroup().addTo(map);
+  const collectedMarkers = [];
   const ugaiLayer = L.layerGroup().addTo(map);
   let selectedCollectedMarker;
 
@@ -246,6 +250,41 @@
     }
   }
 
+  function recordDate(value) {
+    if (typeof value !== "string") return null;
+    const isoDate = value.match(/^(\d{4}-\d{2}-\d{2})(?:$|T)/);
+    if (isoDate) return isoDate[1];
+    const brazilianDate = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    return brazilianDate ? `${brazilianDate[3]}-${brazilianDate[2]}-${brazilianDate[1]}` : null;
+  }
+
+  function filterCollectedMarkers() {
+    const selectedDate = collectedDate.value;
+    let visibleCount = 0;
+    for (const { record, marker } of collectedMarkers) {
+      if (!selectedDate || recordDate(record.registered_at) === selectedDate) {
+        collectedLayer.addLayer(marker);
+        visibleCount += 1;
+      } else {
+        collectedLayer.removeLayer(marker);
+        if (selectedCollectedMarker === marker) closeRecordPanel();
+      }
+    }
+
+    dateFilterCount.textContent = selectedDate
+      ? `${visibleCount} ${visibleCount === 1 ? "ponto" : "pontos"} nesta data`
+      : "Todos os pontos";
+    collectedCount.textContent = selectedDate
+      ? `${visibleCount} de ${collectedMarkers.length} pontos na data`
+      : `${collectedMarkers.length} pontos carregados`;
+  }
+
+  collectedDate.addEventListener("change", filterCollectedMarkers);
+  document.getElementById("clear-date-filter").addEventListener("click", () => {
+    collectedDate.value = "";
+    filterCollectedMarkers();
+  });
+
   function showRecordPanel(record, marker) {
     if (selectedCollectedMarker && selectedCollectedMarker !== marker) {
       selectedCollectedMarker.setIcon(collectedIcon());
@@ -342,10 +381,10 @@
         tooltip.textContent = "Ponto coletado";
         marker.bindTooltip(tooltip, { direction: "top", offset: [0, -30], className: "record-marker-tooltip" });
         marker.on("click", () => showRecordPanel(record, marker));
-        collectedLayer.addLayer(marker);
+        collectedMarkers.push({ record, marker });
       }
 
-      collectedCount.textContent = `${payload.moradores.length} pontos carregados`;
+      filterCollectedMarkers();
       showMessage(
         payload.moradores.length
           ? `${payload.moradores.length} pontos coletados carregados do Firebase.`
@@ -392,6 +431,29 @@
     showMessage(markerMode ? "Clique no mapa para adicionar um ponto." : "Marcação cancelada.");
   });
   document.getElementById("record-close").addEventListener("click", closeRecordPanel);
+
+  fullscreenButton.addEventListener("click", async () => {
+    const mapContainer = mapElement.parentElement;
+    try {
+      if (document.fullscreenElement === mapContainer) {
+        await document.exitFullscreen();
+      } else {
+        await mapContainer.requestFullscreen();
+      }
+    } catch (error) {
+      console.error("Não foi possível exibir o mapa em tela cheia:", error);
+      showMessage("Não foi possível abrir o mapa em tela cheia.", true);
+    }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    const isFullscreen = document.fullscreenElement === mapElement.parentElement;
+    fullscreenButton.setAttribute(
+      "aria-label",
+      isFullscreen ? "Sair da tela cheia" : "Exibir mapa em tela cheia",
+    );
+    fullscreenButton.title = isFullscreen ? "Sair da tela cheia" : "Tela cheia";
+    map.invalidateSize();
+  });
 
   document.getElementById("locate-button").addEventListener("click", () => {
     if (!navigator.geolocation) {

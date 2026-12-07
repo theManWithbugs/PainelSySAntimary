@@ -78,6 +78,8 @@ class HomePageTests(TestCase):
         self.assertContains(response, 'mapa-interativo')
         self.assertContains(response, 'UGAI do Antimary')
         self.assertContains(response, 'Pontos coletados')
+        self.assertContains(response, 'collected-date')
+        self.assertContains(response, 'fullscreen-button')
         self.assertContains(response, 'record-panel')
         self.assertContains(response, '/static/mapa/js/home')
 
@@ -105,6 +107,7 @@ class HomePageTests(TestCase):
             'id': 'record-1',
             'latitude': -9.3,
             'longitude': -68.2,
+            'registered_at': '2025-03-14',
             'fields': [],
             'images': [],
         }]
@@ -112,6 +115,7 @@ class HomePageTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()['moradores'][0]['id'], 'record-1')
+        self.assertEqual(response.json()['moradores'][0]['registered_at'], '2025-03-14')
         self.assertEqual(response['Cache-Control'], 'no-store')
         get_moradores.assert_called_once_with()
 

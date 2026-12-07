@@ -61,6 +61,7 @@ class FirebaseDataTests(SimpleTestCase):
             to_dict=lambda: {
                 'nome': 'Pessoa de teste',
                 'localizacao': '-9.3, -68.2',
+                'registrado_em': '2025-03-14',
                 'foreign_key': 'internal reference',
                 'simulado': False,
                 'imagens': [],
@@ -82,6 +83,7 @@ class FirebaseDataTests(SimpleTestCase):
         self.assertEqual(record['latitude'], -9.3)
         self.assertEqual(record['longitude'], -68.2)
         self.assertEqual(record['title'], 'Pessoa de teste')
+        self.assertEqual(record['registered_at'], '2025-03-14')
         self.assertNotIn('foreign_key', record)
         self.assertNotIn('simulado', record)
         self.assertEqual(record['residents'], [{

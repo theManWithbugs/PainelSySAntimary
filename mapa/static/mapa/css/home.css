@@ -121,6 +121,45 @@ h1 span { color: #637a6d; font-weight: 400; }
 #map { width: 100%; height: 100%; min-height: 440px; z-index: 1; background: #e8eee8; }
 .map-overlay-label { position: absolute; z-index: 400; top: 16px; left: 16px; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #ffffffc7; border-radius: 6px; color: #355342; background: #fffffff0; box-shadow: 0 2px 8px #18382912; font-size: 8px; font-weight: 700; letter-spacing: .09em; pointer-events: none; }
 .map-label-dot { width: 7px; height: 7px; border-radius: 2px; background: #628e5b; }
+.map-date-filter {
+  position: absolute;
+  z-index: 400;
+  top: 62px;
+  left: 16px;
+  display: grid;
+  gap: 6px;
+  min-width: 220px;
+  padding: 9px 10px;
+  border: 1px solid #dce3dc;
+  border-radius: 4px;
+  color: #294d37;
+  background: #fffffff2;
+  box-shadow: 0 2px 8px #18382912;
+  font-size: 10px;
+}
+.map-date-filter label { font-weight: 600; }
+.map-date-filter-controls { display: flex; gap: 6px; }
+.map-date-filter input {
+  min-width: 0;
+  min-height: 31px;
+  flex: 1;
+  padding: 3px 6px;
+  border: 1px solid #cbd7cb;
+  border-radius: 3px;
+  color: #34483a;
+  background: #fff;
+  font-size: 11px;
+}
+.map-date-filter button {
+  padding: 0 8px;
+  border: 1px solid #d5dfd5;
+  border-radius: 3px;
+  color: #28523a;
+  background: #fff;
+  font-size: 10px;
+}
+.map-date-filter button:hover { border-color: #9eae9d; background: #f7f9f6; }
+.map-date-filter span { color: #64736a; font-size: 9px; }
 .map-tools { position: absolute; z-index: 400; top: 16px; right: 15px; display: grid; gap: 7px; }
 .map-tool { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid #e5eae6; border-radius: 8px; color: #4e6757; background: #fff; box-shadow: 0 2px 8px #1e3d2c17; transition: color .15s, background .15s, border .15s; }
 .map-tool:hover, .map-tool.is-active { border-color: #78957d; color: #fff; background: #315a43; }
@@ -213,6 +252,13 @@ h1 span { color: #637a6d; font-weight: 400; }
 .user-marker-icon span { display: block; width: 18px; height: 18px; margin: 1px; border: 3px solid #fff; border-radius: 50%; background: #a76e3e; box-shadow: 0 1px 6px #101e19a8; }
 .user-marker-icon svg { display: none; }
 .map-is-marking { cursor: crosshair !important; }
+.map-canvas-wrap:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  min-height: 0;
+  background: #e8eee8;
+}
+.map-canvas-wrap:fullscreen #map { height: 100%; min-height: 0; }
 
 @media (min-width: 1500px) {
   .page-content { padding-right: 52px; padding-left: 52px; }
@@ -294,6 +340,7 @@ h1 span { color: #637a6d; font-weight: 400; }
   .map-title-group p { font-size: 9px; }
   .map-canvas-wrap, #map { min-height: 355px; }
   .map-overlay-label { top: 11px; left: 10px; padding: 7px; font-size: 7px; }
+  .map-date-filter { top: 52px; left: 10px; min-width: 205px; }
   .map-tools { top: 11px; right: 9px; gap: 5px; }
   .map-tool { width: 32px; height: 32px; }
   .map-card-footer { align-items: flex-start; flex-direction: column; gap: 6px; padding: 9px 12px; font-size: 8px; }

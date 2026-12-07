@@ -82,7 +82,18 @@
             <div class="map-canvas-wrap">
               <div id="map" role="application" aria-label="Mapa interativo da Floresta Estadual do Antimary"></div>
               <div class="map-overlay-label"><span class="map-label-dot"></span><span>Floresta Estadual do Antimary</span></div>
+              <div class="map-date-filter">
+                <label for="collected-date">Filtrar coletas por data</label>
+                <div class="map-date-filter-controls">
+                  <input type="date" id="collected-date" aria-label="Filtrar pontos coletados pela data do registro">
+                  <button type="button" id="clear-date-filter" aria-label="Limpar filtro de data">Limpar</button>
+                </div>
+                <span id="date-filter-count" role="status" aria-live="polite">Todos os pontos</span>
+              </div>
               <div class="map-tools" aria-label="Ferramentas do mapa">
+                <button class="map-tool" id="fullscreen-button" type="button" aria-label="Exibir mapa em tela cheia" title="Tela cheia">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
+                </button>
                 <button class="map-tool" id="locate-button" type="button" aria-label="Mostrar minha localização" title="Minha localização">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="8"/></svg>
                 </button>
