@@ -127,6 +127,18 @@
                 <span class="switch" aria-hidden="true"></span>
               </label>
               <label class="layer-row">
+                <span class="layer-symbol areas-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 7 6-4 5 3 7-2v13l-7 4-5-3-6 2zM9 3v15m5-12v15"/></svg></span>
+                <span class="layer-copy"><strong>Áreas A, B e C</strong><small>Setores territoriais</small></span>
+                <input type="checkbox" id="layer-areas" checked aria-label="Exibir áreas A, B e C">
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+              <label class="layer-row">
+                <span class="layer-symbol judicial-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 6 5-3 6 3 5-3v15l-5 3-6-3-5 3zM9 3v15m6-12v15"/></svg></span>
+                <span class="layer-copy"><strong>Demanda judicial</strong><small>Área vinculada à demanda</small></span>
+                <input type="checkbox" id="layer-judicial" checked aria-label="Exibir área da demanda judicial">
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+              <label class="layer-row">
                 <span class="layer-symbol lots-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 7 8-4 8 4-8 4zm0 0v10l8 4 8-4V7m-8 4v10"/></svg></span>
                 <span class="layer-copy"><strong>Lotes</strong><small>56 unidades mapeadas</small></span>
                 <input type="checkbox" id="layer-lots" checked aria-label="Exibir lotes">
@@ -154,12 +166,14 @@
               <div class="panel-divider"></div>
               <div class="map-legend-title">Legenda</div>
               <div class="legend-row"><span class="legend-line boundary-legend"></span><span>Limite da unidade</span></div>
+              <div class="legend-row"><span class="legend-swatch areas-legend"></span><span>Áreas A, B e C</span></div>
+              <div class="legend-row"><span class="legend-swatch judicial-legend"></span><span>Demanda judicial</span></div>
               <div class="legend-row"><span class="legend-swatch lots-legend"></span><span>Lotes</span></div>
               <div class="legend-row"><span class="legend-line roads-legend"></span><span>Ramais</span></div>
               <div class="legend-row"><span class="legend-point collected-legend"></span><span>Outros pontos coletados</span></div>
               <div class="legend-row"><span class="legend-point filtered-legend"></span><span>Pontos no período selecionado</span></div>
               <div class="legend-row"><span class="legend-point ugai-legend"></span><span>UGAI do Antimary</span></div>
-              <div class="panel-footnote"><span class="footnote-icon">i</span><span>Clique em um lote ou ramal para ver detalhes.</span></div>
+              <div class="panel-footnote"><span class="footnote-icon">i</span><span>Clique em uma área, lote ou ramal para ver detalhes.</span></div>
             </aside>
 
             <aside class="record-panel" id="record-panel" aria-label="Informações da coleta" hidden>

@@ -28,6 +28,8 @@
 
   proj4.defs("EPSG:29189", "+proj=utm +zone=19 +south +ellps=aust_SA +towgs84=-57,1,-41,0,0,0,0 +units=m +no_defs");
   proj4.defs("EPSG:20049", "+proj=utm +zone=19 +south +ellps=GRS80 +units=m +no_defs");
+  proj4.defs("EPSG:31979", "+proj=utm +zone=19 +south +ellps=GRS80 +units=m +no_defs");
+  proj4.defs("EPSG:4674", "+proj=longlat +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +no_defs");
 
   const message = document.getElementById("map-message");
   const coordinates = document.getElementById("map-coordinates");
@@ -45,6 +47,8 @@
   const fullscreenButton = document.getElementById("fullscreen-button");
   let markerMode = false;
   let boundaryLayer;
+  let areasLayer;
+  let judicialLayer;
   let lotsLayer;
   let roadsLayer;
   const collectedLayer = L.featureGroup().addTo(map);
@@ -140,12 +144,64 @@
     };
   }
 
+  function areaStyle(feature) {
+    const colors = {
+      "AREA A": "#d9824a",
+      "AREA B": "#4d9272",
+      "AREA C": "#8871b5",
+    };
+    const color = colors[feature.properties.AREA] || "#d9824a";
+    return {
+      color,
+      weight: 2,
+      opacity: 0.95,
+      fillColor: color,
+      fillOpacity: 0.2,
+    };
+  }
+
+  function judicialStyle() {
+    return {
+      color: "#b64d4d",
+      weight: 2,
+      opacity: 0.95,
+      fillColor: "#d46a5d",
+      fillOpacity: 0.28,
+    };
+  }
+
   function setupInteractions() {
     boundaryLayer = L.geoJSON(boundaryData, {
       style: { color: "#f5f2df", weight: 3, opacity: 0.95 },
       onEachFeature: (feature, layer) => {
         const properties = feature.properties || {};
         layer.bindPopup(createPopup("Unidade de conservação", properties.NOME || "Antimary", properties.CATEGORIA || "Floresta Estadual"));
+      },
+    }).addTo(map);
+
+    areasLayer = L.geoJSON(areasData, {
+      style: areaStyle,
+      onEachFeature: (feature, layer) => {
+        const properties = feature.properties || {};
+        const areaName = (properties.AREA || "AREA").replace(/^AREA/, "Área");
+        layer.bindPopup(createPopup("Área territorial", areaName, properties.CATEGORIA || "Floresta Estadual"));
+        layer.on({
+          mouseover: () => layer.setStyle({ weight: 3, fillOpacity: 0.48 }),
+          mouseout: () => areasLayer.resetStyle(layer),
+        });
+      },
+    }).addTo(map);
+
+    judicialLayer = L.geoJSON(judicialData, {
+      style: judicialStyle,
+      onEachFeature: (feature, layer) => {
+        const properties = feature.properties || {};
+        const details = [properties.situacao, properties.nom_munici].filter(Boolean).join(" · ");
+        layer.bindPopup(createPopup("Demanda judicial", "Área da demanda judicial", details || "Informações da área"));
+        layer.on({
+          mouseover: () => layer.setStyle({ weight: 3, fillOpacity: 0.48 }),
+          mouseout: () => judicialLayer.resetStyle(layer),
+        });
       },
     }).addTo(map);
 
@@ -213,6 +269,12 @@
 
     document.getElementById("layer-boundary").addEventListener("change", (event) => {
       toggleLayer(event.currentTarget.checked, boundaryLayer);
+    });
+    document.getElementById("layer-areas").addEventListener("change", (event) => {
+      toggleLayer(event.currentTarget.checked, areasLayer);
+    });
+    document.getElementById("layer-judicial").addEventListener("change", (event) => {
+      toggleLayer(event.currentTarget.checked, judicialLayer);
     });
     document.getElementById("layer-lots").addEventListener("change", (event) => {
       toggleLayer(event.currentTarget.checked, lotsLayer);
@@ -518,15 +580,21 @@
   });
 
   let boundaryData;
+  let areasData;
+  let judicialData;
   let lotsData;
   let roadsData;
   Promise.all([
     loadLayer("/static/mapa/dados/limites.geojson"),
+    loadLayer("/static/mapa/dados/areas.geojson", "EPSG:31979"),
+    loadLayer("/static/mapa/dados/demanda-judicial.geojson", "EPSG:4674"),
     loadLayer("/static/mapa/dados/lotes.geojson", "EPSG:29189"),
     loadLayer("/static/mapa/dados/ramais.geojson", "EPSG:20049"),
   ])
-    .then(([boundary, lots, roads]) => {
+    .then(([boundary, areas, judicial, lots, roads]) => {
       boundaryData = boundary;
+      areasData = areas;
+      judicialData = judicial;
       lotsData = lots;
       roadsData = roads;
       setupInteractions();

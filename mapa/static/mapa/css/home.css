@@ -186,6 +186,8 @@ h1 span { color: #637a6d; font-weight: 400; }
 .layer-symbol { display: grid; width: 29px; height: 29px; flex: 0 0 29px; place-items: center; border-radius: 7px; }
 .layer-symbol svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5; }
 .boundary-symbol { color: #4b7a54; background: #eef5ee; }
+.areas-symbol { color: #8871b5; background: #f2eff8; }
+.judicial-symbol { color: #b64d4d; background: #f8eeee; }
 .lots-symbol { color: #a58351; background: #f8f3e9; }
 .roads-symbol { color: #718997; background: #eef3f5; }
 .collected-symbol { color: #63895c; background: #eef5eb; }
@@ -206,6 +208,8 @@ h1 span { color: #637a6d; font-weight: 400; }
 .boundary-legend { border-color: #5d8a59; }
 .roads-legend { border-color: #a88b62; border-top-style: dashed; }
 .legend-point { width: 10px; height: 10px; border: 2px solid #fff; border-radius: 50%; background: #285b76; box-shadow: 0 0 0 1px #285b76; }
+.areas-legend { border-color: #8871b5; background: #8871b544; }
+.judicial-legend { border-color: #b64d4d; background: #d46a5d44; }
 .collected-legend { background: #244c39; box-shadow: 0 0 0 1px #244c39; }
 .filtered-legend { background: #ffcc45; box-shadow: 0 0 0 1px #a75217; }
 .ugai-legend { margin: 0 3px; }
