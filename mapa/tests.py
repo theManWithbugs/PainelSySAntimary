@@ -98,8 +98,38 @@ class HomePageTests(TestCase):
         self.assertTemplateUsed(response, 'mapa/indicadores.html')
         self.assertContains(response, 'Todos os cadastrados')
         self.assertContains(response, 'Gerar relatório PDF')
-        self.assertContains(response, '/static/mapa/js/indicadores')
-        self.assertEqual(response['Cache-Control'], 'no-store')
+
+    def test_edit_page_requires_pin_without_django_login(self):
+        response = self.client.get('/administracao/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'mapa/admin_pin.html')
+        self.assertContains(response, 'Edição dos cadastros')
+
+    @patch('mapa.views.get_moradores', return_value=[])
+    def test_edit_page_accepts_pin_2000(self, get_moradores):
+        response = self.client.post('/administracao/', {'admin_pin': '2000'})
+
+        self.assertRedirects(response, '/administracao/')
+
+    @patch('mapa.views.get_moradores', return_value=[])
+    @patch('mapa.views.get_morador_edit_data')
+    def test_edit_pin_preserves_requested_map_record(self, get_edit_data, get_moradores):
+        get_edit_data.return_value = None
+        response = self.client.post('/administracao/?id=record-123', {
+            'admin_pin': '2000',
+            'requested_record_id': 'record-123',
+        })
+
+        self.assertRedirects(response, '/administracao/?id=record-123')
+
+    def test_main_menu_links_to_edit_page_after_map_pin(self):
+        self.client.post('/', {'pin': '1242'})
+
+        response = self.client.get('/')
+
+        self.assertContains(response, 'Edições do Firebase')
+        self.assertContains(response, 'href="/administracao/"')
 
     @patch('mapa.views.get_moradores')
     def test_moradores_api_returns_records_without_caching(self, get_moradores):

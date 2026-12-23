@@ -27,6 +27,9 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17M8 16v-4m5 4V8m5 8v-6"/></svg>
           <span>Indicadores e cadastros</span>
         </a>
+        <a class="nav-link" href="{% url 'administracao' %}">
+          <span>Edições do Firebase</span>
+        </a>
       </nav>
 
       <div class="sidebar-bottom">
@@ -191,6 +194,7 @@
                 <h4>Moradores vinculados</h4>
                 <div id="record-resident-list"></div>
               </section>
+              <a class="record-edit-button" id="record-edit-button" href="/administracao/" hidden>Editar cadastro</a>
             </aside>
           </div>
 

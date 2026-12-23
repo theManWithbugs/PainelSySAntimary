@@ -26,5 +26,6 @@ urlpatterns = [
     path('api/moradores/<str:record_id>/', views.morador_detail_api, name='morador-detail-api'),
     path('api/moradores/', views.moradores_api, name='moradores-api'),
     path('indicadores/', views.indicadores, name='indicadores'),
+    path('administracao/', views.administracao, name='administracao'),
     path('', views.home, name='home'),
 ]

@@ -1,0 +1,197 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editar cadastro | Antimary</title>
+  <link rel="stylesheet" href="{% static 'mapa/css/admin_edicoes.css' %}">
+</head>
+<body>
+<div class="admin-edit-shell">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="topbar-mark" aria-hidden="true">AC</span>
+      <span class="topbar-name">SEMA/AC · Antimary</span>
+    </div>
+    <a class="back-link" href="/">Voltar ao painel</a>
+  </header>
+
+  <div class="layout">
+    <aside class="records-panel" aria-label="Lista de cadastros">
+      <div class="records-panel-inner">
+        <div class="records-header">
+          <h2>Cadastros</h2>
+          <a class="new-record" href="{% url 'administracao' %}">+ Novo</a>
+        </div>
+        <input class="record-search" id="record-search" type="search" placeholder="Buscar cadastro…" aria-label="Buscar cadastro">
+        <ul class="record-list" id="record-list">
+          {% for item in records %}
+            <li data-name="{{ item.title|lower }}"><a href="{% url 'administracao' %}?id={{ item.id|urlencode }}">{{ item.title }}</a></li>
+          {% empty %}
+            <li>Nenhum cadastro encontrado.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="page-heading">
+        <div>
+          <h1>{% if record_id %}Atualizar cadastro{% else %}Novo cadastro{% endif %}</h1>
+          <p>Preencha os campos abaixo e confirme as alterações ao final da página.</p>
+        </div>
+      </div>
+
+      {% if message %}<div class="status-message success" role="status">{{ message }}</div>{% endif %}
+      {% if error %}<div class="status-message error" role="alert">{{ error }}</div>{% endif %}
+
+      <form method="post" id="edit-form" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="record_id" value="{{ record_id }}">
+        <div class="form-card">
+          <section class="form-section">
+            <div class="section-heading">
+              <span class="section-number">1</span>
+              <div><h2>Dados principais</h2><p>Informações usadas para identificar o cadastro no mapa.</p></div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="nome">Nome da pessoa <span class="required">*</span></label>
+                <input id="nome" name="nome" required value="{{ edit_data.nome|default:'' }}">
+              </div>
+              <div class="field">
+                <label for="colonia">Colônia</label>
+                <input id="colonia" name="colonia" value="{{ edit_data.colonia|default:'' }}">
+              </div>
+              <div class="field field-full">
+                <label for="localizacao">Localização <span class="required">*</span> <span class="help">— latitude e longitude, separadas por vírgula</span></label>
+                <input id="localizacao" name="localizacao" required value="{{ edit_data.localizacao|default:'' }}" placeholder="Ex.: -9.1234, -68.1234">
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-heading">
+              <span class="section-number">2</span>
+              <div><h2>Informações do cadastro</h2><p>Campos disponíveis neste registro.</p></div>
+            </div>
+            <div class="field-grid">
+              {% for field in edit_fields %}
+                <div class="field{% if field.is_json %} field-full{% endif %}">
+                  <label for="field-{{ field.name }}">{{ field.label }}</label>
+                  {% if field.is_json %}
+                    <textarea id="field-{{ field.name }}" name="{{ field.name }}">{{ field.value }}</textarea>
+                  {% else %}
+                    <input id="field-{{ field.name }}" name="{{ field.name }}" value="{{ field.value }}">
+                    {% if field.is_list %}<span class="help">Separe vários itens por vírgula.</span>{% endif %}
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-heading">
+              <span class="section-number">3</span>
+              <div><h2>Imagens vinculadas</h2><p>Visualize as fotos e adicione novas imagens ao cadastro.</p></div>
+            </div>
+            <div class="image-grid">
+              {% for image in image_rows %}
+                <article class="image-card">
+                  <a href="{{ image.url }}" target="_blank" rel="noopener noreferrer">
+                    <img src="{{ image.url }}" alt="{{ image.nome|default:'Imagem do cadastro' }}" loading="lazy">
+                  </a>
+                  <div class="image-card-info">
+                    <span>{{ image.nome|default:'Imagem' }}</span>
+                  </div>
+                </article>
+              {% empty %}
+                <p class="help">Este cadastro ainda não possui imagens.</p>
+              {% endfor %}
+            </div>
+            <div class="field image-upload">
+              <label for="novas-imagens">Adicionar imagens</label>
+              <input id="novas-imagens" name="novas_imagens" type="file" accept="image/*" multiple>
+              <span class="help">Você pode selecionar várias imagens.</span>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-heading">
+              <span class="section-number">4</span>
+              <div><h2>Moradores vinculados</h2><p>Use os cartões abaixo. Não é necessário escrever códigos.</p></div>
+            </div>
+            <input type="hidden" name="resident_present" value="1">
+            <div class="resident-list" id="residents">
+              {% for resident in resident_rows %}
+                <div class="resident" data-resident="{{ resident.index }}">
+                  <div class="resident-title">
+                    <strong>Morador {{ forloop.counter }}</strong>
+                    <button type="button" class="remove-resident" onclick="removeResident(this)">Remover</button>
+                  </div>
+                  <div class="resident-fields">
+                    {% for field in resident.fields %}
+                      <div class="field{% if field.name == 'nome' %} resident-name{% endif %}">
+                        <label for="resident-{{ resident.index }}-{{ field.name }}">{{ field.label }}</label>
+                        <input id="resident-{{ resident.index }}-{{ field.name }}" name="resident_{{ resident.index }}_{{ field.name }}" value="{{ field.value }}">
+                      </div>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+            <button type="button" class="add-resident" onclick="addResident()">+ Adicionar morador</button>
+          </section>
+
+          <details class="technical">
+            <summary>Opções técnicas — campos adicionais</summary>
+            <div class="technical-body">
+              <p class="help">Use apenas se souber o que está fazendo. Os campos aqui são enviados como dados adicionais.</p>
+              <div class="field">
+                <label for="dados-adicionais">Campos adicionais (formato técnico JSON)</label>
+                <textarea id="dados-adicionais" name="dados_adicionais" rows="8">{{ additional_json }}</textarea>
+              </div>
+            </div>
+          </details>
+
+          <div class="save-bar">
+            <button class="save" type="submit">Salvar alterações no Firebase</button>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+</div>
+
+<template id="resident-template">
+  <div class="resident">
+    <div class="resident-title"><strong class="resident-heading">Novo morador</strong><button type="button" class="remove-resident" onclick="removeResident(this)">Remover</button></div>
+    <div class="resident-fields">
+      <div class="field resident-name"><label>Nome</label><input name="resident_INDEX_nome"></div>
+      <div class="field"><label>Data de nascimento</label><input name="resident_INDEX_dataNascimento"></div>
+      <div class="field"><label>Escolaridade</label><input name="resident_INDEX_escolaridade"></div>
+      <div class="field"><label>Estado civil</label><input name="resident_INDEX_estadoCivil"></div>
+      <div class="field"><label>Gênero</label><input name="resident_INDEX_genero"></div>
+      <div class="field"><label>Relação familiar</label><input name="resident_INDEX_relacao"></div>
+    </div>
+  </div>
+</template>
+<script>
+let nextResidentIndex = {{ resident_rows|length }};
+function addResident() {
+  const resident = document.getElementById('resident-template').content.firstElementChild.cloneNode(true);
+  resident.innerHTML = resident.innerHTML.replaceAll('INDEX', nextResidentIndex);
+  document.getElementById('residents').appendChild(resident);
+  nextResidentIndex += 1;
+}
+function removeResident(button) { button.closest('.resident').remove(); }
+document.getElementById('record-search').addEventListener('input', function () {
+  const term = this.value.toLowerCase().trim();
+  document.querySelectorAll('#record-list li[data-name]').forEach(function (item) {
+    item.hidden = !item.dataset.name.includes(term);
+  });
+});
+</script>
+</body>
+</html>

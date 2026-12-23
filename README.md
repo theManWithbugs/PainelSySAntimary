@@ -45,6 +45,22 @@ Entre pela tela do Django Admin para administração. Em produção, configure
 `DJANGO_DEBUG=false`, `DJANGO_SECRET_KEY` e `DJANGO_ALLOWED_HOSTS` para o domínio
 antes de iniciar o serviço.
 
+## Edição no Firebase
+
+O link **Edições do Firebase** aparece no menu principal. A área `/administracao/`
+exige o PIN fixo `2000` nesta sessão do navegador e não exige login no Django.
+O formulário permite criar ou atualizar um documento da coleção `moradores`;
+dados adicionais devem ser informados como um objeto JSON válido.
+
+Na edição, as imagens vinculadas são exibidas em cartões e é possível enviar
+novas imagens pelo campo de arquivo. O upload requer
+`CLOUDINARY_CLOUD_NAME` e `CLOUDINARY_UPLOAD_PRESET` (preset unsigned) no
+servidor. A tela não oferece exclusão de imagens.
+
+O PIN é uma barreira simples e não substitui autenticação ou regras de segurança
+do Firestore. Qualquer pessoa que conheça o PIN ou obtenha a sessão autorizada
+pode acessar esta área.
+
 ## Publicar no Render
 
 1. Envie o projeto para um repositório Git privado e crie um PostgreSQL

@@ -385,6 +385,11 @@
     document.getElementById("record-title").textContent = record.title;
     document.getElementById("record-location").textContent =
       `Coordenadas: ${record.latitude.toFixed(5)}°, ${record.longitude.toFixed(5)}°`;
+    const editButton = document.getElementById("record-edit-button");
+    editButton.hidden = !record.id;
+    editButton.href = record.id
+      ? `/administracao/?id=${encodeURIComponent(record.id)}`
+      : "/administracao/";
 
     recordImages.replaceChildren();
     for (const image of record.images || []) {

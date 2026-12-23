@@ -231,6 +231,9 @@ h1 span { color: #637a6d; font-weight: 400; }
 .record-field dt { margin-bottom: 4px; color: #8a968e; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .record-field dd { margin: 0; color: #45554b; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
 .record-residents { margin-top: 15px; }
+.record-edit-button { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 18px; padding: 11px 14px; border-radius: 8px; background: #173d32; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; }
+.record-edit-button:hover { background: #245846; }
+.record-edit-button[hidden] { display: none; }
 .record-residents[hidden] { display: none; }
 .record-residents h4 { margin: 0 0 8px; color: #2d4035; font-size: 14px; font-weight: 700; }
 .record-resident { padding: 9px; border: 1px solid #e9ede9; border-radius: 7px; }

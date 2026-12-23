@@ -250,6 +250,51 @@ def get_morador_detail(record_id):
     }
 
 
+def get_morador_edit_data(record_id):
+    client = _get_firestore_client()
+    try:
+        document = client.collection('moradores').document(record_id).get()
+    except GoogleAPICallError as error:
+        raise FirebaseUnavailable(
+            'Não foi possível consultar os dados do cadastro para edição no Firestore.'
+        ) from error
+
+    if not document.exists:
+        return None
+
+    data = document.to_dict() or {}
+    coordinates = _coordinates(data.get('localizacao'))
+    serialized = _json_value(data)
+    if not isinstance(serialized, dict):
+        serialized = {}
+    serialized['localizacao'] = data.get('localizacao', '')
+    return {
+        'id': document.id,
+        'data': serialized,
+        'coordinates': (
+            {'latitude': coordinates[0], 'longitude': coordinates[1]}
+            if coordinates
+            else None
+        ),
+    }
+
+
+def save_morador(record_id, data):
+    client = _get_firestore_client()
+    collection = client.collection('moradores')
+    try:
+        if record_id:
+            collection.document(record_id).set(data, merge=True)
+            return record_id
+        document = collection.document()
+        document.set(data)
+        return document.id
+    except GoogleAPICallError as error:
+        raise FirebaseUnavailable(
+            'Não foi possível salvar os dados do cadastro no Firestore.'
+        ) from error
+
+
 def get_cadastros_summary():
     client = _get_firestore_client()
     records = []

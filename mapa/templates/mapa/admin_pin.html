@@ -1,0 +1,28 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confirmação de edição | Antimary</title>
+  <link rel="stylesheet" href="{% static 'mapa/css/home.css' %}">
+</head>
+<body class="pin-page">
+  <main class="pin-shell">
+    <section class="pin-panel" aria-labelledby="pin-title">
+      <h1 id="pin-title">Edição dos cadastros</h1>
+      <p>Informe o PIN de edição para continuar.</p>
+      {% if error %}<p class="pin-error" role="alert">{{ error }}</p>{% endif %}
+      <form class="pin-form" method="post">
+        {% csrf_token %}
+        {% if requested_record_id %}
+          <input type="hidden" name="requested_record_id" value="{{ requested_record_id }}">
+        {% endif %}
+        <label for="admin-pin">PIN de edição</label>
+        <input id="admin-pin" name="admin_pin" type="password" autocomplete="off" required autofocus>
+        <button type="submit">Confirmar edição</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
